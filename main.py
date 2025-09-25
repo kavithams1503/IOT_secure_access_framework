@@ -12,6 +12,9 @@ from access_control.cross_domain import cross_domain_request
 from anomaly_detection.bigcn_model import bigcn
 from validation.gan_validator import validate_block
 
+from anomaly_detection.trust_manager import TrustManager
+from anomaly_detection.policy_adjustment import adjust_policy
+
 # Initialize blockchain domains
 home_chain = LocalBlockchain("Home")
 hospital_chain = LocalBlockchain("Hospital")
@@ -54,7 +57,19 @@ features = [0.8, 0.6, 0.9, 0.7]
 anomaly_score = bigcn(features)
 print(f"[+] Anomaly Score from Bi-GCN: {anomaly_score}")
 
+# Trust and policy adjustment
+tm = TrustManager()
+tm.update_score(device_id, anomaly_score)
+trust_score = tm.get_score(device_id)
+print(f"[+] Trust Score for {device_id}: {trust_score}")
+
+# Adjust policy based on trust
+new_policy = adjust_policy(policy, trust_score)
+print(f"[+] Adjusted Access Policy: {new_policy}")
+
 # Validate block before appending
 block = {"id": 101, "data": encrypted_data}
 if validate_block(block):
     home_chain.append
+
+
